@@ -1304,123 +1304,13 @@ def menu_principal(ruta):
 # ============================================================
 #  BÚSQUEDA AUTOMÁTICA DEL EXCEL Y EJECUCIÓN PRINCIPAL
 # ============================================================
-def _buscar_excel():
-    """
-    Busca el archivo Excel del proyecto de forma automática.
-    Orden de búsqueda:
-      1. Mismo directorio del script (.py)
-      2. Directorio desde donde se ejecuta Python (cwd)
-      3. Escritorio del usuario
-      4. Carpeta de Descargas del usuario
-      5. Carpeta de Documentos del usuario
-      6. Cualquier subdirectorio del home (búsqueda recursiva limitada)
-    Acepta cualquier .xlsx que contenga "ASEP" o "asep" en el nombre.
-    Si hay varios, muestra un menú para elegir.
-    Si no encuentra ninguno, pide la ruta manualmente.
-    """
-    import glob
-
-    # Nombre canónico y patrones alternativos
-    patrones = [
-        "ASEP Proyecto 1.1 (3).xlsx",
-        "ASEP*.xlsx",
-        "asep*.xlsx",
-        "*ASEP*.xlsx",
-        "*asep*.xlsx",
-        "*Proyecto*ASEP*.xlsx",
-    ]
-
-    # Directorios donde buscar (en orden de prioridad)
-    script_dir = os.path.dirname(os.path.abspath(__file__))
-    home       = os.path.expanduser("~")
-    directorios = [
-        script_dir,
-        os.getcwd(),
-        os.path.join(home, "Desktop"),
-        os.path.join(home, "Escritorio"),
-        os.path.join(home, "Downloads"),
-        os.path.join(home, "Descargas"),
-        os.path.join(home, "Documents"),
-        os.path.join(home, "Documentos"),
-        os.path.join(home, "OneDrive", "Documentos"),
-        os.path.join(home, "OneDrive", "Desktop"),
-        os.path.join(home, "OneDrive", "Documentos"),
-        home,
-    ]
-
-    encontrados = []
-
-    for directorio in directorios:
-        if not os.path.isdir(directorio):
-            continue
-        for patron in patrones:
-            ruta = os.path.join(directorio, patron)
-            matches = glob.glob(ruta)
-            for m in matches:
-                if m not in encontrados:
-                    encontrados.append(m)
-
-    # Búsqueda recursiva superficial en home (máx 2 niveles)
-    if not encontrados:
-        for root, dirs, files in os.walk(home):
-            # Limitar profundidad
-            depth = root.replace(home, "").count(os.sep)
-            if depth > 2:
-                dirs[:] = []
-                continue
-            for f in files:
-                if f.lower().endswith(".xlsx") and "asep" in f.lower():
-                    ruta = os.path.join(root, f)
-                    if ruta not in encontrados:
-                        encontrados.append(ruta)
-
-    return encontrados
-
-
 if __name__ == "__main__":
-    sep = "═" * 60
-    print(f"\n{sep}")
-    print("  ASEP 2026 — INICIO DEL PROGRAMA")
-    print(sep)
+    directorio = r"C:\Users\ACER\Downloads"
+    archivo    = os.path.join(directorio, "ASEP Proyecto 1.1 (3).xlsx")
+    os.chdir(directorio)
 
-    archivos = _buscar_excel()
-
-    if len(archivos) == 1:
-        archivo = archivos[0]
-        print(f"  ✅ Excel encontrado automáticamente:")
-        print(f"     {archivo}")
-
-    elif len(archivos) > 1:
-        print(f"  Se encontraron {len(archivos)} archivos Excel compatibles:\n")
-        for i, a in enumerate(archivos, 1):
-            print(f"  [{i}] {a}")
-        print()
-        while True:
-            try:
-                sel = input("  Seleccione el número del archivo a usar: ").strip()
-                idx = int(sel) - 1
-                if 0 <= idx < len(archivos):
-                    archivo = archivos[idx]
-                    break
-                print("  Número fuera de rango.")
-            except (ValueError, KeyboardInterrupt):
-                print("  Entrada inválida.")
-
-    else:
-        print("  ⚠️  No se encontró el archivo Excel automáticamente.")
-        print("  Opciones:")
-        print("   • Coloca el archivo Excel en la misma carpeta que este .py")
-        print("   • O ingresa la ruta completa a continuación\n")
-        while True:
-            ruta_manual = input("  Ruta del archivo Excel: ").strip().strip('"\'\' ')
-            if os.path.isfile(ruta_manual) and ruta_manual.lower().endswith(".xlsx"):
-                archivo = ruta_manual
-                break
-            print(f"  ❌ Archivo no encontrado o no es .xlsx: {ruta_manual}")
-
-    # Cambiar al directorio del Excel para que pandas encuentre las hojas
-    os.chdir(os.path.dirname(os.path.abspath(archivo)))
-    print(f"\n  Directorio de trabajo: {os.path.dirname(os.path.abspath(archivo))}")
-    print(sep)
+    if not os.path.exists(archivo):
+        print(f"[ERROR] No se encontró: {archivo}")
+        sys.exit(1)
 
     menu_principal(archivo)
